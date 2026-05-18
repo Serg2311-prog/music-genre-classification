@@ -8,7 +8,6 @@ Provides:
     plot_model_comparison  — bar chart comparing model accuracies
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
 
 
