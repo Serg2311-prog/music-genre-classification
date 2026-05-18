@@ -118,10 +118,8 @@ def plot_model_comparison(results, save_path=None):
     names = list(results.keys())
     accs = [v * 100 for v in results.values()]
 
-    colors = ["steelblue", "darkorange", "seagreen"][:len(names)]
-
     fig, ax = plt.subplots(figsize=(7, 5))
-    bars = ax.bar(names, accs, color=colors, edgecolor="black", width=0.5)
+    bars = ax.bar(names, accs, edgecolor="black", width=0.5)
 
     # Annotate bar values
     for bar, acc in zip(bars, accs):
