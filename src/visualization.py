@@ -2,17 +2,17 @@
 Visualization utilities for training history and evaluation results.
 
 Provides:
-    plot_training_history  — loss and accuracy curves
+    plot_training_curves   — loss and accuracy curves (train vs validation)
+    plot_training_history  — alias for plot_training_curves
     plot_confusion_matrix  — heatmap of the confusion matrix
     plot_model_comparison  — bar chart comparing model accuracies
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
-import seaborn as sns
 
 
-def plot_training_history(history, title="Training History", save_path=None):
+def plot_training_curves(history, title="Training History", save_path=None):
     """
     Plot training and validation loss / accuracy over epochs.
 
@@ -54,9 +54,16 @@ def plot_training_history(history, title="Training History", save_path=None):
     plt.show()
 
 
+# Backward-compatible alias used in final_project.ipynb
+plot_training_history = plot_training_curves
+
+
 def plot_confusion_matrix(cm, class_names, title="Confusion Matrix", save_path=None):
     """
-    Plot a labelled heatmap of the confusion matrix.
+    Plot a labelled confusion matrix heatmap using only matplotlib.
+
+    Colors reflect per-class recall (row-normalized values).
+    Raw counts are shown as text inside each cell.
 
     Args:
         cm:           confusion matrix array of shape (n_classes, n_classes)
@@ -64,26 +71,32 @@ def plot_confusion_matrix(cm, class_names, title="Confusion Matrix", save_path=N
         title:        figure title
         save_path:    if provided, saves the figure to this path
     """
+    n = len(class_names)
+
+    # Normalize rows so the color scale shows per-class recall
+    row_sums = cm.sum(axis=1, keepdims=True)
+    cm_normalized = cm.astype(float) / row_sums
+
     fig, ax = plt.subplots(figsize=(10, 8))
+    im = ax.imshow(cm_normalized, interpolation="nearest", cmap="Blues", vmin=0, vmax=1)
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
-    # Normalize so colors reflect per-class recall
-    cm_normalized = cm.astype(float) / cm.sum(axis=1, keepdims=True)
+    # Annotate each cell with the raw count
+    threshold = 0.5  # cells darker than this get white text for contrast
+    for i in range(n):
+        for j in range(n):
+            color = "white" if cm_normalized[i, j] > threshold else "black"
+            ax.text(j, i, str(cm[i, j]), ha="center", va="center",
+                    fontsize=9, color=color)
 
-    sns.heatmap(
-        cm_normalized,
-        annot=cm,           # show raw counts
-        fmt="d",
-        cmap="Blues",
-        xticklabels=class_names,
-        yticklabels=class_names,
-        ax=ax,
-        linewidths=0.5,
-    )
-
-    ax.set_title(title, fontsize=14)
+    ax.set_xticks(range(n))
+    ax.set_yticks(range(n))
+    ax.set_xticklabels(class_names, rotation=45, ha="right")
+    ax.set_yticklabels(class_names)
     ax.set_xlabel("Predicted Label")
     ax.set_ylabel("True Label")
-    plt.xticks(rotation=45, ha="right")
+    ax.set_title(title, fontsize=14)
+
     plt.tight_layout()
 
     if save_path:
